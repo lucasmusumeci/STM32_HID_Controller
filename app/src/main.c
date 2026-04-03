@@ -23,23 +23,42 @@
 // Local functions
 static uint8_t SystemClock_Config(void);
 
-uint8_t	joysticks_adc_dma_buffer[4];
+// g_controler_event defines
+#define EVENT_BUTTON_A_Pos 4
+#define EVENT_BUTTON_A_Msk (1 << 4)
+#define EVENT_BUTTON_B_Pos 5
+#define EVENT_BUTTON_B_Msk (1 << 5)
+#define EVENT_BUTTON_X_Pos 7
+#define EVENT_BUTTON_X_Msk (1 << 7)
+
+#define EVENT_BUTTON_Y_Pos 0
+#define EVENT_BUTTON_Y_Msk (1 << 0)
+#define EVENT_BUTTON_PLUS_Pos 7
+#define EVENT_BUTTON_PLUS_Msk (1 << 7)
+#define EVENT_BUTTON_MINUS_Pos 6
+#define EVENT_BUTTON_MINUS_Msk (1 << 6)
+
+#define EVENT_DPAD_Pos 0
+#define EVENT_DPAD_Msk 0xF << 0
+#define EVENT_DPAD_Neutral 0x8 << 0
+
+uint8_t	adc_dma_buffer[4];
 
 
-uint8_t		g_controler_event[SIZE_MSG] = { 		0x80,			// X axis (0x80 = 128 = default pos)
+uint8_t		g_controller_event[SIZE_MSG] = { 		0x80,			// X axis (0x80 = 128 = default pos)
 									 	 			0x80,			// Y axis
 													0x80,			// Rx axis
 													0x80,			// Ry axis
-													0b00001000,		// Y:bit0 ; ZR+ZL:bit1 ; A:bit2 ; B:bit3 ; Pad:bits4-7 (neutral=1000)
-													0b00000000 }; 	// Buttons 5-12
-
-uint8_t 	g_controler_event_neutral[SIZE_MSG] = { 0x80,			// X axis (0x80 = 128 = default pos)
-		 	 	 	 	 	 	 	 	 	 	 	0x80,			// Y axis
+													0b00001000,		// bits3-0=Pad (neutral=1000) ; bit4=B ; bit5=A ; bit6=ZR+ZL? ; bit7=X
+													0b00000000 }; 	// bit0=Y ; bit1=Nothing ; bit2=L ; bit3=R ; bit4=Nothing ; bit5=Nothing ; bit6='-' ; bit7='+'
+/*
+uint8_t 	g_controller_event_neutral[SIZE_MSG] = { 0x80,			// X axis (0x80 = 128 = default pos)
+									 	 			0x80,			// Y axis
 													0x80,			// Rx axis
 													0x80,			// Ry axis
-													0b00001000,		// Y:bit0 ; ZR+ZL:bit1 ; A:bit2 ; B:bit3 ; Pad:bits4-7 (neutral=1000)
-													0b00000000 }; 	// Buttons 5-12
-
+													0b00001000,		// bits3-0=Pad (neutral=1000) ; bit4=B ; bit5=A ; bit6=ZR+ZL? ; bit7=X
+													0b00000000 }; 	// bit0=Y ; bit1=Nothing ; bit2=L ; bit3=R ; bit4=Nothing ; bit5=Nothing ; bit6='-' ; bit7='+'
+*/
 
 int main(void)
 {
@@ -91,34 +110,34 @@ int main(void)
 	// Give it some time to start
 	delay_ms(500);
 
-	// Send the message "as keyboard strokes" when the user button is depressed
 	while(1)
 	{
-		my_printf("Joystick 1 : X=%d ; Y=%d\n\r", joysticks_adc_dma_buffer[JOYSTICK1_X], joysticks_adc_dma_buffer[JOYSTICK1_Y]);
-		my_printf("Joystick 2 : X=%d ; Y=%d\n\r", joysticks_adc_dma_buffer[JOYSTICK2_X], joysticks_adc_dma_buffer[JOYSTICK2_Y]);
+		my_printf("Joystick 1 : X=%d ; Y=%d\n\r", adc_dma_buffer[JOYSTICK1_X], adc_dma_buffer[JOYSTICK1_Y]);
+		my_printf("Joystick 2 : X=%d ; Y=%d\n\r", adc_dma_buffer[JOYSTICK2_X], adc_dma_buffer[JOYSTICK2_Y]);
 
-		g_controler_event[0] = joysticks_adc_dma_buffer[JOYSTICK1_X];
-		g_controler_event[1] = 4095-joysticks_adc_dma_buffer[JOYSTICK1_Y];
-		g_controler_event[2] = joysticks_adc_dma_buffer[JOYSTICK2_X];
-		g_controler_event[3] = 4095-joysticks_adc_dma_buffer[JOYSTICK2_Y];
+		// Joysticks
+		g_controller_event[0] = adc_dma_buffer[JOYSTICK1_X];
+		g_controller_event[1] = 4095-adc_dma_buffer[JOYSTICK1_Y];
+		g_controller_event[2] = adc_dma_buffer[JOYSTICK2_X];
+		g_controller_event[3] = 4095-adc_dma_buffer[JOYSTICK2_Y];
 
-		if (BSP_PB_GetState() == 1)
-		{
-			g_controler_event[4] = 0b00101000;
-		}
-		else
-		{
-			g_controler_event[4] = 0b00001000;
-		}
+		// Reset Buttons
+		for(int i = 4 ; i<SIZE_MSG ; i++) g_controller_event[i] = 0x00;
 
+		// Buttons
+		g_controller_event[4] |= (BSP_Button_A_GetState() << EVENT_BUTTON_A_Pos);
+		g_controller_event[4] |= (BSP_Button_B_GetState() << EVENT_BUTTON_B_Pos);
+		g_controller_event[4] |= (BSP_Button_X_GetState() << EVENT_BUTTON_X_Pos);
+		g_controller_event[5] |= (BSP_Button_Y_GetState() << EVENT_BUTTON_Y_Pos);
+		g_controller_event[5] |= (BSP_PB_GetState() << EVENT_BUTTON_PLUS_Pos);
+
+		// D-Pad
+		g_controller_event[4] |= EVENT_DPAD_Neutral;
 
 		if (g_usb.keyb_ready)
 		{
-			BSP_USB_Send(g_controler_event, SIZE_MSG);
-			delay_ms(10);
+			BSP_USB_Send(g_controller_event, SIZE_MSG);
 		}
-
-
 	}
 }
 

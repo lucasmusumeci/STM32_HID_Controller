@@ -135,6 +135,7 @@ void BSP_LED_Toggle(uint8_t n)
 /*
  * BSP_PB_Init()
  * Initialize Push-Button pin (PC13) as input without Pull-up/Pull-down
+ * Initialize external Push-Buttons pins (PC8 and PC9) as input without Pull-up/Pull-down
  */
 
 void BSP_PB_Init()
@@ -146,8 +147,37 @@ void BSP_PB_Init()
 	GPIOC->MODER &= ~GPIO_MODER_MODER13_Msk;
 	GPIOC->MODER |= (0x00 <<GPIO_MODER_MODER13_Pos);
 
+	// Configure PC8 as input
+	GPIOC->MODER &= ~GPIO_MODER_MODER8_Msk;
+	GPIOC->MODER |= (0x00 <<GPIO_MODER_MODER8_Pos);
+
+	// Configure PC9 as input
+	GPIOC->MODER &= ~GPIO_MODER_MODER9_Msk;
+	GPIOC->MODER |= (0x00 <<GPIO_MODER_MODER9_Pos);
+
+	// Configure PC10 as input
+	GPIOC->MODER &= ~GPIO_MODER_MODER10_Msk;
+	GPIOC->MODER |= (0x00 <<GPIO_MODER_MODER10_Pos);
+
+	// Configure PC11 as input
+	GPIOC->MODER &= ~GPIO_MODER_MODER11_Msk;
+	GPIOC->MODER |= (0x00 <<GPIO_MODER_MODER11_Pos);
+
 	// Disable PC13 Pull-up/Pull-down
 	GPIOC->PUPDR &= ~GPIO_PUPDR_PUPDR13_Msk;
+
+	// Enable PC8 and PC9 Pull-up
+	GPIOC->PUPDR &= ~GPIO_PUPDR_PUPDR8_Msk;
+	GPIOC->PUPDR |= 0b01 << GPIO_PUPDR_PUPDR8_Pos;
+
+	GPIOC->PUPDR &= ~GPIO_PUPDR_PUPDR9_Msk;
+	GPIOC->PUPDR |= 0b01 << GPIO_PUPDR_PUPDR9_Pos;
+
+	GPIOC->PUPDR &= ~GPIO_PUPDR_PUPDR10_Msk;
+	GPIOC->PUPDR |= 0b01 << GPIO_PUPDR_PUPDR10_Pos;
+
+	GPIOC->PUPDR &= ~GPIO_PUPDR_PUPDR11_Msk;
+	GPIOC->PUPDR |= 0b01 << GPIO_PUPDR_PUPDR11_Pos;
 }
 
 
@@ -167,6 +197,70 @@ uint8_t	BSP_PB_GetState()
 	else
 	{
 		state = 0;
+	}
+
+	return state;
+}
+
+uint8_t	BSP_Button_A_GetState()
+{
+	uint8_t state;
+
+	if ((GPIOC->IDR & GPIO_IDR_IDR_8) == GPIO_IDR_IDR_8)
+	{
+		state = 0;
+	}
+	else
+	{
+		state = 1;
+	}
+
+	return state;
+}
+
+uint8_t	BSP_Button_B_GetState()
+{
+	uint8_t state;
+
+	if ((GPIOC->IDR & GPIO_IDR_IDR_9) == GPIO_IDR_IDR_9)
+	{
+		state = 0;
+	}
+	else
+	{
+		state = 1;
+	}
+
+	return state;
+}
+
+uint8_t	BSP_Button_X_GetState()
+{
+	uint8_t state;
+
+	if ((GPIOC->IDR & GPIO_IDR_IDR_10) == GPIO_IDR_IDR_10)
+	{
+		state = 0;
+	}
+	else
+	{
+		state = 1;
+	}
+
+	return state;
+}
+
+uint8_t	BSP_Button_Y_GetState()
+{
+	uint8_t state;
+
+	if ((GPIOC->IDR & GPIO_IDR_IDR_11) == GPIO_IDR_IDR_11)
+	{
+		state = 0;
+	}
+	else
+	{
+		state = 1;
 	}
 
 	return state;
@@ -216,12 +310,12 @@ void BSP_Console_Init()
 
 /*
  * ADC_Init()
- * Initialize ADC for a 4 channel conversion
+ * Initialize ADC1 for a 4 channel conversion
  * Joystick 1 : on channel 10 and 13 -> pin PC0 and PC3
  * Joystick 2 : on channel  5 and  6 -> pin PA5 and PA6
  */
 
-extern uint8_t	joysticks_adc_dma_buffer[4];
+extern uint8_t	adc_dma_buffer[5];
 
 void BSP_Joysticks_ADC_Init()
 {
@@ -283,13 +377,13 @@ void BSP_Joysticks_ADC_Init()
     ADC1->SMPR2 |= (0x02 << ADC_SMPR2_SMP5_Pos);
     ADC1->SMPR2 |= (0x02 << ADC_SMPR2_SMP6_Pos);
 
-    // Sequence length = 4 conversions (L = 3 means 4 ranks)
+    // Sequence length = 4 conversions (L = 3 means  4ranks)
     ADC1->SQR1 = (0x03 << ADC_SQR1_L_Pos);
 
     /* Rank 1 = channel 10
 	   Rank 2 = channel 13
 	   Rank 3 = channel 5
-       Rank 4 = channel 6 */
+       Rank 4 = channel 6  */
     ADC1->SQR3 = (10 << ADC_SQR3_SQ1_Pos) | (13 << ADC_SQR3_SQ2_Pos) | (5 << ADC_SQR3_SQ3_Pos) | (6 << ADC_SQR3_SQ4_Pos);
 
     // Start DMA clock
@@ -317,7 +411,7 @@ void BSP_Joysticks_ADC_Init()
     DMA2_Stream0->PAR = (uint32_t)&ADC1->DR;
 
     // Memory is adc_dma_buffer
-    DMA2_Stream0->M0AR = (uint32_t)joysticks_adc_dma_buffer;
+    DMA2_Stream0->M0AR = (uint32_t)adc_dma_buffer;
 
     // Set Memory Buffer size
     DMA2_Stream0->NDTR = 4;
@@ -334,7 +428,4 @@ void BSP_Joysticks_ADC_Init()
     // Start conversion on ADC1
     ADC1->CR2 |= ADC_CR2_SWSTART;
 }
-
-
-
 

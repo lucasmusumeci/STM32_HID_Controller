@@ -27,5 +27,4 @@ int 	my_printf	(const char *format, ...);
 int 	my_sprintf	(char *out, const char *format, ...);
 
 
-
 #endif /* INC_MAIN_H_ */
