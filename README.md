@@ -134,9 +134,3 @@ USB traffic was captured and analyzed with **[Total Phase Data Center](https://w
 - **ADC + DMA** — ADC1 runs in continuous scan mode on 4 channels, transferring results to `adc_dma_buffer[4]` via DMA2 Stream 0 in circular mode. The main loop reads the buffer directly without synchronization overhead.
 - **Clock tree** — HSE bypass (8 MHz from ST-Link) → PLL (M=8, N=432, P=2, Q=9) → SYSCLK = 216 MHz, USB clock = 48 MHz (PLLQ).
 - **TX busy flag** — `g_usb.tx_busy` prevents re-entrant FIFO writes; the flag is cleared in the EP1 transfer-complete interrupt.
-
----
-
-## License
-
-This project is provided as-is for educational purposes. STM32 CMSIS headers are subject to STMicroelectronics licensing terms.
