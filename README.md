@@ -8,7 +8,7 @@ A bare-metal USB HID gamepad implementation for the **STM32F746ZG** (Nucleo-144)
 
 - **Zero-dependency USB HID stack** — custom implementation directly on top of the STM32 USB OTG FS peripheral registers, no STM32 USB middleware or HAL USB library
 - **Dual analog joysticks** — 4-channel ADC with DMA in circular mode, 8-bit resolution
-- **5 digital buttons** — A, B, X, Y and a user push-button mapped to the `+` button
+- **6 digital buttons** — A, B, X, Y, + button mapped to the user push-button and - button not mapped yet.
 - **D-Pad** — hat switch encoded in the HID report (neutral by default)
 - **USB HID Report Descriptor** — compliant gamepad descriptor (axes, hat switch, 12 buttons)
 - **216 MHz system clock** — full-speed PLL configuration from HSE (8 MHz bypass), including over-drive mode
@@ -28,7 +28,8 @@ A bare-metal USB HID gamepad implementation for the **STM32F746ZG** (Nucleo-144)
 | Button B | PC9 (active low, pull-up) |
 | Button X | PC10 (active low, pull-up) |
 | Button Y | PC11 (active low, pull-up) |
-| Button `+` | PC13 (on-board user push-button) |
+| Button + | PC13 (on-board user push-button) |
+| Button - | Not mapped to a GPIO yet |
 | LED Green | PB0 |
 | LED Blue | PB7 — turns on after successful USB enumeration |
 | LED Red | PB14 |
@@ -99,22 +100,6 @@ STM32_HID_Controller/
 ├── Debug_STM32F746ZG_FLASH.ld   # Linker script
 └── .cproject / .project    # STM32CubeIDE project files
 ```
-
----
-
-## Build & Flash
-
-The project is configured for **STM32CubeIDE** (Eclipse-based).
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/lucasmusumeci/STM32_HID_Controller.git
-   ```
-2. Open STM32CubeIDE → **File > Import > Existing Projects into Workspace** → select the cloned folder.
-3. Build with **Ctrl+B**.
-4. Flash via the on-board ST-Link: **Run > Debug** or **Run > Run**.
-
-> The debug UART (USART3, 115200 8N1) outputs joystick ADC values and USB enumeration events. Connect a serial terminal to the ST-Link VCP to observe them.
 
 ---
 
