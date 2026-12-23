@@ -1,6 +1,6 @@
 # STM32 HID Gamepad Controller
 
-A bare-metal USB HID gamepad implementation for the **STM32F746ZG** (Nucleo-144) board. The STM32 enumerates as a standard **Generic Gamepad** on the host PC — no drivers required — and streams real-time input from two analog joysticks and five digital buttons.
+A bare-metal USB HID gamepad implementation for the **STM32F746ZG** (Nucleo-144) board. The STM32 enumerates as a standard **Generic Gamepad** on the host PC (no drivers required) and streams real-time input from two analog joysticks and six digital buttons.
 
 ---
 
